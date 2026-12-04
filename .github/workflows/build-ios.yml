@@ -33,13 +33,15 @@ jobs:
       - name: Resolve version
         id: meta
         run: |
+          # AltStore 要求源里的 version 与 IPA 内 CFBundleShortVersionString 完全一致，
+          # 而 CFBundleShortVersionString 必须是纯数字（x.y.z），因此版本号统一取 package.json 的 version
           PKG_VER=$(node -p "require('./package.json').version")
           if [ -n "${{ github.event.inputs.version }}" ]; then
             VERSION="${{ github.event.inputs.version }}"
           elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             VERSION="${GITHUB_REF#refs/tags/v}"
           else
-            VERSION="${PKG_VER}-ios.${GITHUB_RUN_NUMBER}"
+            VERSION="${PKG_VER}"
           fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
