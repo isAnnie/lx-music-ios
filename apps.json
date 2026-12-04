@@ -1,8 +1,10 @@
 {
   "name": "LX Music iOS Source",
-  "identifier": "cn.toside.music.mobile.source",
+  "identifier": "com.lxmusic.ios.source.isannie.lx.music.ios",
   "subtitle": "LX Music iOS 自构建 AltStore 源",
-  "description": "推送仓库并触发 GitHub Actions Build iOS IPA 后，将自动写入最新 Release 下载链接。",
+  "description": "通过 GitHub Actions 自动构建并分发的 LX Music iOS 版本",
+  "iconURL": "https://raw.githubusercontent.com/isAnnie/lx-music-ios/main/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+  "website": "https://github.com/isAnnie/lx-music-ios",
   "tintColor": "#4caf50",
   "apps": [
     {
@@ -11,9 +13,25 @@
       "developerName": "LX Music iOS Build",
       "subtitle": "开源免费音乐播放器（支持同步与自定义音源）",
       "localizedDescription": "基于 lx-music-mobile 适配 iOS 的音乐播放器，支持后台播放、歌词显示、自定义音源脚本以及 lx-music-sync-server 数据同步。",
+      "iconURL": "https://raw.githubusercontent.com/isAnnie/lx-music-ios/main/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
       "tintColor": "#4caf50",
       "category": "entertainment",
-      "versions": []
+      "versions": [
+        {
+          "version": "1.9.4-ios.1",
+          "date": "2026-12-04",
+          "localizedDescription": "LX Music iOS 1.9.4-ios.1 自动构建版（支持 lx-music-sync-server 同步与自定义音源）",
+          "downloadURL": "https://github.com/isAnnie/lx-music-ios/releases/download/v1.9.4-ios.1/LxMusic-iOS-1.9.4-ios.1.ipa",
+          "size": 10296757,
+          "minOSVersion": "13.4"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSLocalNetworkUsageDescription": "用于连接局域网内的 LX Music 数据同步服务"
+        }
+      }
     }
   ],
   "news": []
