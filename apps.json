@@ -18,6 +18,14 @@
       "category": "entertainment",
       "versions": [
         {
+          "version": "1.9.4",
+          "date": "2026-12-04",
+          "localizedDescription": "LX Music iOS 1.9.4 自动构建版（支持 lx-music-sync-server 同步与自定义音源）",
+          "downloadURL": "https://github.com/isAnnie/lx-music-ios/releases/download/v1.9.4/LxMusic-iOS-1.9.4.ipa",
+          "size": 10296757,
+          "minOSVersion": "13.4"
+        },
+        {
           "version": "1.9.4-ios.1",
           "date": "2026-12-04",
           "localizedDescription": "LX Music iOS 1.9.4-ios.1 自动构建版（支持 lx-music-sync-server 同步与自定义音源）",
