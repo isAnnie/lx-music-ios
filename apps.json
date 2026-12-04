@@ -1,0 +1,20 @@
+{
+  "name": "LX Music iOS Source",
+  "identifier": "cn.toside.music.mobile.source",
+  "subtitle": "LX Music iOS 自构建 AltStore 源",
+  "description": "推送仓库并触发 GitHub Actions Build iOS IPA 后，将自动写入最新 Release 下载链接。",
+  "tintColor": "#4caf50",
+  "apps": [
+    {
+      "name": "LX Music",
+      "bundleIdentifier": "cn.toside.music.mobile",
+      "developerName": "LX Music iOS Build",
+      "subtitle": "开源免费音乐播放器（支持同步与自定义音源）",
+      "localizedDescription": "基于 lx-music-mobile 适配 iOS 的音乐播放器，支持后台播放、歌词显示、自定义音源脚本以及 lx-music-sync-server 数据同步。",
+      "tintColor": "#4caf50",
+      "category": "entertainment",
+      "versions": []
+    }
+  ],
+  "news": []
+}

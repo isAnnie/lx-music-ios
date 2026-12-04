@@ -1,0 +1,138 @@
+name: Build iOS IPA & Update AltStore Source
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '发布版本号（留空则使用 package.json 的 version）'
+        required: false
+        default: ''
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    env:
+      NO_FLIPPER: "1"
+      RCT_NEW_ARCH_ENABLED: "0"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Resolve version
+        id: meta
+        run: |
+          PKG_VER=$(node -p "require('./package.json').version")
+          if [ -n "${{ github.event.inputs.version }}" ]; then
+            VERSION="${{ github.event.inputs.version }}"
+          elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF#refs/tags/v}"
+          else
+            VERSION="${PKG_VER}-ios.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "ipa_name=LxMusic-iOS-${VERSION}.ipa" >> "$GITHUB_OUTPUT"
+
+      - name: Install npm dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Pre-bundle React Native JS for iOS
+        run: |
+          npx react-native bundle \
+            --platform ios \
+            --dev false \
+            --entry-file index.js \
+            --bundle-output ios/main.jsbundle \
+            --assets-dest ios
+
+      - name: Install CocoaPods dependencies
+        run: |
+          cd ios
+          pod install --repo-update
+
+      - name: Build unsigned iOS Release .app
+        run: |
+          xcodebuild \
+            -workspace ios/LxMusicMobile.xcworkspace \
+            -scheme LxMusicMobile \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            ENABLE_USER_SCRIPT_SANDBOXING=NO \
+            build
+
+      - name: Package unsigned IPA
+        id: pack
+        run: |
+          APP_PATH="ios/build/Build/Products/Release-iphoneos/LxMusicMobile.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Error: LxMusicMobile.app not found at $APP_PATH"
+            exit 1
+          fi
+          mkdir -p dist/Payload
+          cp -R "$APP_PATH" dist/Payload/
+          # 确保预打包的 main.jsbundle 存在于 .app 根目录
+          if [ ! -f "dist/Payload/LxMusicMobile.app/main.jsbundle" ] && [ -f "ios/main.jsbundle" ]; then
+            cp ios/main.jsbundle dist/Payload/LxMusicMobile.app/
+          fi
+          cd dist
+          zip -qry "${{ steps.meta.outputs.ipa_name }}" Payload
+          IPA_SIZE=$(stat -f%z "${{ steps.meta.outputs.ipa_name }}")
+          echo "ipa_path=dist/${{ steps.meta.outputs.ipa_name }}" >> "$GITHUB_OUTPUT"
+          echo "ipa_size=${IPA_SIZE}" >> "$GITHUB_OUTPUT"
+          ls -lh "${{ steps.meta.outputs.ipa_name }}"
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.ipa_name }}
+          path: ${{ steps.pack.outputs.ipa_path }}
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: LX Music iOS ${{ steps.meta.outputs.version }}
+          draft: false
+          prerelease: false
+          files: ${{ steps.pack.outputs.ipa_path }}
+          body: |
+            LX Music iOS 未签名构建包（可通过 AltStore / SideStore 导入并自动续签）。
+
+            - Bundle ID: `cn.toside.music.mobile`
+            - 版本: `${{ steps.meta.outputs.version }}`
+            - AltStore 源地址: `https://raw.githubusercontent.com/${{ github.repository }}/main/apps.json`
+
+      - name: Update AltStore Source (apps.json)
+        run: |
+          node scripts/update-altstore-source.mjs \
+            --repo "${{ github.repository }}" \
+            --version "${{ steps.meta.outputs.version }}" \
+            --tag "${{ steps.meta.outputs.tag }}" \
+            --ipa "${{ steps.meta.outputs.ipa_name }}" \
+            --size "${{ steps.pack.outputs.ipa_size }}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update AltStore apps.json for ${{ steps.meta.outputs.tag }}"
+            git push origin HEAD:main
+          fi
