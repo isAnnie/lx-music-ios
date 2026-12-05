@@ -1,6 +1,6 @@
 {
   "name": "LX Music iOS Source",
-  "identifier": "com.lxmusic.ios.source.isannie.lx.music.ios",
+  "identifier": "cn.toside.music.mobile.source",
   "subtitle": "LX Music iOS 自构建 AltStore 源",
   "description": "通过 GitHub Actions 自动构建并分发的 LX Music iOS 版本",
   "iconURL": "https://raw.githubusercontent.com/isAnnie/lx-music-ios/main/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
@@ -16,29 +16,34 @@
       "iconURL": "https://raw.githubusercontent.com/isAnnie/lx-music-ios/main/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
       "tintColor": "#4caf50",
       "category": "entertainment",
+      "version": "1.9.4",
+      "versionDate": "2026-12-04T15:30:00Z",
+      "versionDescription": "LX Music iOS 1.9.4 自动构建版（支持 lx-music-sync-server 同步与自定义音源）",
+      "downloadURL": "https://github.com/isAnnie/lx-music-ios/releases/download/v1.9.4/LxMusic-iOS-1.9.4.ipa",
+      "size": 10296757,
       "versions": [
         {
           "version": "1.9.4",
-          "date": "2026-12-04",
+          "date": "2026-12-04T15:30:00Z",
           "localizedDescription": "LX Music iOS 1.9.4 自动构建版（支持 lx-music-sync-server 同步与自定义音源）",
           "downloadURL": "https://github.com/isAnnie/lx-music-ios/releases/download/v1.9.4/LxMusic-iOS-1.9.4.ipa",
           "size": 10296757,
-          "minOSVersion": "13.4"
-        },
-        {
-          "version": "1.9.4-ios.1",
-          "date": "2026-12-04",
-          "localizedDescription": "LX Music iOS 1.9.4-ios.1 自动构建版（支持 lx-music-sync-server 同步与自定义音源）",
-          "downloadURL": "https://github.com/isAnnie/lx-music-ios/releases/download/v1.9.4-ios.1/LxMusic-iOS-1.9.4-ios.1.ipa",
-          "size": 10296757,
+          "sha256": "6545954ab7ec09690a73a755c0550705c214856da49b89f376e2bedf471543dd",
           "minOSVersion": "13.4"
         }
       ],
       "appPermissions": {
-        "entitlements": [],
-        "privacy": {
-          "NSLocalNetworkUsageDescription": "用于连接局域网内的 LX Music 数据同步服务"
-        }
+        "entitlements": [
+          {
+            "name": "get-task-allow"
+          }
+        ],
+        "privacy": [
+          {
+            "name": "LocalNetwork",
+            "usageDescription": "用于连接局域网内的 LX Music 数据同步服务"
+          }
+        ]
       }
     }
   ],

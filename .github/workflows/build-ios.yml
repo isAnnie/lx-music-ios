@@ -129,12 +129,16 @@ jobs:
             --version "${{ steps.meta.outputs.version }}" \
             --tag "${{ steps.meta.outputs.tag }}" \
             --ipa "${{ steps.meta.outputs.ipa_name }}" \
-            --size "${{ steps.pack.outputs.ipa_size }}"
+            --size "${{ steps.pack.outputs.ipa_size }}" \
+            --ipa-path "${{ steps.pack.outputs.ipa_path }}"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git pull --rebase origin main || true
           git add apps.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: update AltStore apps.json for ${{ steps.meta.outputs.tag }}"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
