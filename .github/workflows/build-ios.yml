@@ -132,10 +132,13 @@ jobs:
             --size "${{ steps.pack.outputs.ipa_size }}" \
             --ipa-path "${{ steps.pack.outputs.ipa_path }}"
 
+          # 构建会产生未跟踪/修改文件，先备份 apps.json 再对齐 origin/main，避免 rebase 因脏工作区失败
+          cp apps.json /tmp/apps.json.updated
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
-          git pull --rebase origin main || true
+          git reset --hard origin/main
+          cp /tmp/apps.json.updated apps.json
           git add apps.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: update AltStore apps.json for ${{ steps.meta.outputs.tag }}"
