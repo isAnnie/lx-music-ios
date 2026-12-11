@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { ScrollView, TouchableOpacity, View } from 'react-native'
-import { useNavActiveId, useStatusbarHeight } from '@/store/common/hook'
+import { useNavActiveId, useSafeAreaInsets, useStatusbarHeight } from '@/store/common/hook'
 import { useTheme } from '@/store/theme/hook'
 import { Icon } from '@/components/common/Icon'
 import { confirmDialog, createStyle, exitApp as backHome } from '@/utils/tools'
@@ -21,7 +21,6 @@ const styles = createStyle({
     // justifyContent: 'center',
     // padding: 10,
     borderRightWidth: BorderWidths.normal,
-    paddingBottom: 10,
     width: NAV_WIDTH,
   },
   header: {
@@ -104,6 +103,7 @@ const MenuItem = ({ id, icon, onPress }: {
 
 export default memo(() => {
   const theme = useTheme()
+  const insets = useSafeAreaInsets()
   // console.log('render drawer nav')
   const showBackBtn = useSettingValue('common.showBackBtn')
   const showExitBtn = useSettingValue('common.showExitBtn')
@@ -129,7 +129,7 @@ export default memo(() => {
   }
 
   return (
-    <View style={{ ...styles.container, borderRightColor: theme['c-border-background'] }}>
+    <View style={{ ...styles.container, borderRightColor: theme['c-border-background'], paddingBottom: 10 + insets.bottom }}>
       <Header />
       <ScrollView style={styles.menus}>
         <View style={styles.list}>

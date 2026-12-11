@@ -32,25 +32,46 @@ RCT_EXPORT_MODULE(UtilsModule);
 }
 
 - (NSDictionary *)constantsToExport {
-  __block CGFloat topInset = 44.0;
+  __block NSDictionary *insets = @{
+    @"top": @(44.0),
+    @"bottom": @(0.0),
+    @"left": @(0.0),
+    @"right": @(0.0),
+  };
   if ([NSThread isMainThread]) {
-    topInset = [self currentSafeAreaTop];
+    insets = [self currentSafeAreaInsetsDict];
   } else {
     dispatch_sync(dispatch_get_main_queue(), ^{
-      topInset = [self currentSafeAreaTop];
+      insets = [self currentSafeAreaInsetsDict];
     });
   }
   return @{
-    @"statusBarHeight": @(topInset),
+    @"statusBarHeight": insets[@"top"],
+    @"safeAreaInsets": insets,
   };
 }
 
 - (CGFloat)currentSafeAreaTop {
+  return [[self currentSafeAreaInsetsDict][@"top"] doubleValue];
+}
+
+- (NSDictionary *)currentSafeAreaInsetsDict {
   UIWindow *window = [self activeKeyWindow];
   if (window) {
-    if (window.safeAreaInsets.top > 0) return window.safeAreaInsets.top;
+    UIEdgeInsets insets = window.safeAreaInsets;
+    return @{
+      @"top": @(insets.top > 0 ? insets.top : 20.0),
+      @"bottom": @(insets.bottom),
+      @"left": @(insets.left),
+      @"right": @(insets.right),
+    };
   }
-  return 20.0;
+  return @{
+    @"top": @(20.0),
+    @"bottom": @(0.0),
+    @"left": @(0.0),
+    @"right": @(0.0),
+  };
 }
 
 - (UIWindow *)activeKeyWindow {
@@ -222,10 +243,19 @@ RCT_EXPORT_METHOD(listenWindowSizeChanged) {
   UIScreen *screen = [UIScreen mainScreen];
   CGFloat scale = screen.scale;
   CGRect bounds = screen.bounds;
+  NSDictionary *insets = [self currentSafeAreaInsetsDict];
   [self sendEventWithName:@"screen-size-changed" body:@{
     @"width": @((NSInteger)llround(bounds.size.width * scale)),
     @"height": @((NSInteger)llround(bounds.size.height * scale)),
+    @"safeAreaInsets": insets,
   }];
+}
+
+RCT_EXPORT_METHOD(getSafeAreaInsets:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject) {
+  dispatch_async(dispatch_get_main_queue(), ^{
+    resolve([self currentSafeAreaInsetsDict]);
+  });
 }
 
 RCT_EXPORT_METHOD(isIgnoringBatteryOptimization:(RCTPromiseResolveBlock)resolve

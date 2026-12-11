@@ -66,6 +66,8 @@ export default () => {
 
 const styles = createStyle({
   cotrolBtn: {
+    minWidth: 44,
+    minHeight: 44,
     width: 46,
     height: 46,
     justifyContent: 'center',

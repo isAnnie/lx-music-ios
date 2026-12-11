@@ -1,6 +1,10 @@
 export const HEADER_HEIGHT = 42
 export const LIST_ITEM_HEIGHT = 54
 export const LIST_SCROLL_POSITION_KEY = '__LIST_SCROLL_POSITION_KEY__'
+/** 最小触控热区（pt） */
+export const MIN_TOUCH_SIZE = 44
+/** PlayerBar 内容高度（不含 safe bottom）：封面 46 + 上下 padding 5*2 */
+export const PLAYER_BAR_CONTENT_HEIGHT = 56
 
 export const SPLIT_CHAR = {
   DISLIKE_NAME: '@',

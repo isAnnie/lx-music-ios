@@ -8,8 +8,11 @@ import { createStyle } from '@/utils/tools'
 import { useTheme } from '@/store/theme/hook'
 import Text from './Text'
 import { scaleSizeH } from '@/utils/pixelRatio'
+import { useSafeAreaInsets } from '@/store/common/hook'
+import { getPopupBottomInset } from '@/utils/layoutInsets'
+import { MIN_TOUCH_SIZE } from '@/config/constant'
 
-const HEADER_HEIGHT = 20
+const HEADER_HEIGHT = Math.max(28, MIN_TOUCH_SIZE * 0.7)
 const styles = createStyle({
   centeredView: {
     flex: 1,
@@ -51,6 +54,7 @@ const styles = createStyle({
     flexGrow: 0,
     flexShrink: 0,
     height: HEADER_HEIGHT,
+    minWidth: MIN_TOUCH_SIZE,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -81,6 +85,8 @@ export default forwardRef<DialogType, DialogProps>(({
 }: DialogProps, ref) => {
   const theme = useTheme()
   const { keyboardShown, keyboardHeight } = useKeyboard()
+  const insets = useSafeAreaInsets()
+  const bottomInset = getPopupBottomInset(keyboardShown ? keyboardHeight : 0, insets)
   const modalRef = useRef<ModalType>(null)
 
   useImperativeHandle(ref, () => ({
@@ -99,7 +105,7 @@ export default forwardRef<DialogType, DialogProps>(({
 
   return (
     <Modal onHide={onHide} keyHide={keyHide} bgHide={bgHide} bgColor="rgba(50,50,50,.3)" ref={modalRef}>
-      <View style={{ ...styles.centeredView, paddingBottom: keyboardShown ? keyboardHeight : 0 }}>
+      <View style={{ ...styles.centeredView, paddingBottom: bottomInset }}>
         <View style={{ ...styles.modalView, height, backgroundColor: theme['c-content-background'] }} onStartShouldSetResponder={() => true}>
           <View style={{ ...styles.header, backgroundColor: theme['c-primary-light-100-alpha-100'] }}>
             <Text style={styles.title} size={13} color={theme['c-primary-light-1000']} numberOfLines={1}>{title}</Text>

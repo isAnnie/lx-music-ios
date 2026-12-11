@@ -13,6 +13,8 @@ import Version from '../settings/Version'
 import About from '../settings/About'
 import { createStyle } from '@/utils/tools'
 import { SETTING_SCREENS, type SettingScreenIds } from '../Main'
+import { useSafeAreaInsets } from '@/store/common/hook'
+import { getListBottomInset } from '@/utils/layoutInsets'
 
 type FlatListType = FlatListProps<SettingScreenIds>
 
@@ -45,6 +47,8 @@ const ListItem = memo(({
 }, () => true)
 
 export default () => {
+  const insets = useSafeAreaInsets()
+  const bottomPadding = getListBottomInset({ hasPlayerBar: false, includeSafeBottom: false, extra: 15, insets })
   const renderItem: FlatListType['renderItem'] = ({ item }) => <ListItem id={item} />
   const getkey: FlatListType['keyExtractor'] = item => item
 
@@ -54,7 +58,7 @@ export default () => {
       keyboardShouldPersistTaps={'always'}
       renderItem={renderItem}
       keyExtractor={getkey}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={{ ...styles.content, paddingBottom: bottomPadding }}
       maxToRenderPerBatch={2}
       // updateCellsBatchingPeriod={80}
       windowSize={2}

@@ -11,7 +11,7 @@ import Text from '@/components/common/Text'
 import StatusBar from '@/components/common/StatusBar'
 import { useSettingValue } from '@/store/setting/hook'
 import { scaleSizeH } from '@/utils/pixelRatio'
-import { HEADER_HEIGHT } from '@/config/constant'
+import { HEADER_HEIGHT, MIN_TOUCH_SIZE } from '@/config/constant'
 import { type InitState as CommonState } from '@/store/common/state'
 import SearchTypeSelector from '@/screens/Home/Views/Search/SearchTypeSelector'
 
@@ -122,6 +122,7 @@ const styles = createStyle({
     justifyContent: 'center',
     alignItems: 'center',
     // backgroundColor: 'rgba(0,0,0,0.1)',
+    position: 'relative',
     zIndex: 10,
   },
   left: {
@@ -133,7 +134,8 @@ const styles = createStyle({
   },
   btn: {
     // flex: 1,
-    width: HEADER_HEIGHT,
+    minWidth: MIN_TOUCH_SIZE,
+    width: Math.max(HEADER_HEIGHT, MIN_TOUCH_SIZE),
     // backgroundColor: 'rgba(0,0,0,0.1)',
     alignItems: 'center',
     justifyContent: 'center',

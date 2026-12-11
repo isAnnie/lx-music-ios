@@ -3,8 +3,9 @@ import { Icon } from '@/components/common/Icon'
 import { createStyle } from '@/utils/tools'
 import { useTheme } from '@/store/theme/hook'
 import { scaleSizeW } from '@/utils/pixelRatio'
+import { MIN_TOUCH_SIZE } from '@/config/constant'
 
-export const BTN_WIDTH = scaleSizeW(32)
+export const BTN_WIDTH = Math.max(scaleSizeW(36), MIN_TOUCH_SIZE)
 export const BTN_ICON_SIZE = 22
 
 export default ({ icon, color, onPress }: {

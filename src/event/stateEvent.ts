@@ -32,6 +32,10 @@ export class StateEvent extends Event {
     this.emit('statusbarHeightUpdated', size)
   }
 
+  safeAreaInsetsUpdated(insets: CommonState['safeAreaInsets']) {
+    this.emit('safeAreaInsetsUpdated', insets)
+  }
+
   apiSourceUpdated(source: LX.AppSetting['common.apiSource']) {
     this.emit('apiSourceUpdated', source)
   }

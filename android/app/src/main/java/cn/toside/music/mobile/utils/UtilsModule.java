@@ -51,6 +51,58 @@ public class UtilsModule extends ReactContextBaseJavaModule {
     return "UtilsModule";
   }
 
+  private WritableMap buildSafeAreaInsets() {
+    WritableMap insets = Arguments.createMap();
+    float density = reactContext.getResources().getDisplayMetrics().density;
+    float top = 0f;
+    float bottom = 0f;
+    float left = 0f;
+    float right = 0f;
+    Activity activity = getCurrentActivity();
+    if (activity != null && activity.getWindow() != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+      android.view.View decor = activity.getWindow().getDecorView();
+      android.view.WindowInsets windowInsets = decor.getRootWindowInsets();
+      if (windowInsets != null) {
+        top = windowInsets.getStableInsetTop() / density;
+        bottom = windowInsets.getStableInsetBottom() / density;
+        left = windowInsets.getStableInsetLeft() / density;
+        right = windowInsets.getStableInsetRight() / density;
+      }
+    }
+    if (top <= 0f) {
+      int resId = reactContext.getResources().getIdentifier("status_bar_height", "dimen", "android");
+      if (resId > 0) top = reactContext.getResources().getDimensionPixelSize(resId) / density;
+    }
+    if (bottom <= 0f) {
+      int resId = reactContext.getResources().getIdentifier("navigation_bar_height", "dimen", "android");
+      if (resId > 0) bottom = reactContext.getResources().getDimensionPixelSize(resId) / density;
+    }
+    insets.putDouble("top", top);
+    insets.putDouble("bottom", bottom);
+    insets.putDouble("left", left);
+    insets.putDouble("right", right);
+    return insets;
+  }
+
+  @Override
+  public java.util.Map<String, Object> getConstants() {
+    WritableMap insets = buildSafeAreaInsets();
+    java.util.Map<String, Object> constants = new java.util.HashMap<>();
+    constants.put("statusBarHeight", insets.getDouble("top"));
+    java.util.Map<String, Object> insetsMap = new java.util.HashMap<>();
+    insetsMap.put("top", insets.getDouble("top"));
+    insetsMap.put("bottom", insets.getDouble("bottom"));
+    insetsMap.put("left", insets.getDouble("left"));
+    insetsMap.put("right", insets.getDouble("right"));
+    constants.put("safeAreaInsets", insetsMap);
+    return constants;
+  }
+
+  @ReactMethod
+  public void getSafeAreaInsets(Promise promise) {
+    promise.resolve(buildSafeAreaInsets());
+  }
+
   @ReactMethod
   public void addListener(String eventName) {
     if (listenerCount == 0) {

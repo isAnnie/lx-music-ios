@@ -1,10 +1,12 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
+import { View } from 'react-native'
 import OnlineList, { type OnlineListType, type OnlineListProps } from '@/components/OnlineList'
 import { clearListDetail, getListDetail, setListDetail, setListDetailInfo } from '@/core/songlist'
 import songlistState from '@/store/songlist/state'
 import { handlePlay } from './listAction'
 import Header, { type HeaderType } from './Header'
 import { useListInfo } from './state'
+import { createStyle } from '@/utils/tools'
 
 export interface MusicListProps {
   componentId: string
@@ -109,16 +111,26 @@ export default forwardRef<MusicListType, MusicListProps>(({ componentId }, ref) 
     })
   }
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const header = useMemo(() => <Header ref={headerRef} componentId={componentId} />, [])
-
-  return <OnlineList
-    ref={listRef}
-    onPlayList={handlePlayList}
-    onRefresh={handleRefresh}
-    onLoadMore={handleLoadMore}
-    ListHeaderComponent={header}
-    // progressViewOffset={}
-   />
+  return (
+    <View style={styles.container}>
+      <Header ref={headerRef} componentId={componentId} />
+      <View style={styles.list}>
+        <OnlineList
+          ref={listRef}
+          onPlayList={handlePlayList}
+          onRefresh={handleRefresh}
+          onLoadMore={handleLoadMore}
+        />
+      </View>
+    </View>
+  )
 })
 
+const styles = createStyle({
+  container: {
+    flex: 1,
+  },
+  list: {
+    flex: 1,
+  },
+})

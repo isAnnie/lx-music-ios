@@ -13,6 +13,8 @@ import { useI18n } from '@/lang'
 import Text from '@/components/common/Text'
 import { handlePlay } from './listAction'
 import { useSettingValue } from '@/store/setting/hook'
+import { useSafeAreaInsets } from '@/store/common/hook'
+import { getListBottomInset } from '@/utils/layoutInsets'
 
 type FlatListType = FlatListProps<LX.Music.MusicInfoOnline>
 
@@ -71,6 +73,7 @@ const List = forwardRef<ListType, ListProps>(({
   const rowInfo = useRef(getRowInfo(rowType))
   const isShowAlbumName = useSettingValue('list.isShowAlbumName')
   const isShowInterval = useSettingValue('list.isShowInterval')
+  const insets = useSafeAreaInsets()
   // const currentListIdRef = useRef('')
   // console.log('render music list')
 
@@ -205,6 +208,14 @@ const List = forwardRef<ListType, ListProps>(({
       refreshing={status == 'refreshing'}
       onRefresh={onRefresh} />
   ), [status, onRefresh, theme])
+  // PlayerBar 为列布局兄弟节点时，safe bottom 由 PlayerBar 承担，列表仅预留多选条高度
+  const listBottomPadding = getListBottomInset({
+    hasPlayerBar: false,
+    includeSafeBottom: false,
+    extra: visibleMultiSelect ? MULTI_SELECT_BAR_HEIGHT : 0,
+    insets,
+  })
+
   const footerComponent = useMemo(() => {
     let label: FooterLabel
     switch (status) {
@@ -223,11 +234,11 @@ const List = forwardRef<ListType, ListProps>(({
         break
     }
     return (
-      <View style={{ width: '100%', paddingBottom: visibleMultiSelect ? MULTI_SELECT_BAR_HEIGHT : 0 }} >
+      <View style={{ width: '100%', paddingBottom: listBottomPadding }} >
         <Footer label={label} onLoadMore={onLoadMore} />
       </View>
     )
-  }, [onLoadMore, status, visibleMultiSelect])
+  }, [onLoadMore, status, listBottomPadding])
 
   return (
     <FlatList

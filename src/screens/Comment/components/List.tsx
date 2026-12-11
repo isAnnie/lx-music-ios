@@ -8,6 +8,8 @@ import { useTheme } from '@/store/theme/hook'
 import { type Comment } from '../utils'
 import { useI18n } from '@/lang'
 import Text from '@/components/common/Text'
+import { useSafeAreaInsets } from '@/store/common/hook'
+import { getListBottomInset } from '@/utils/layoutInsets'
 
 type FlatListType = FlatListProps<Comment>
 
@@ -31,6 +33,8 @@ const List = forwardRef<ListType, ListProps>(({
   const flatListRef = useRef<FlatList>(null)
   const [currentList, setList] = useState<Comment[]>([])
   const [status, setStatus] = useState<Status>('idle')
+  const insets = useSafeAreaInsets()
+  const listBottomPadding = getListBottomInset({ hasPlayerBar: false, insets })
   // const currentListIdRef = useRef('')
   // console.log('render comment list')
 
@@ -79,8 +83,12 @@ const List = forwardRef<ListType, ListProps>(({
         label = null
         break
     }
-    return <Footer label={label} onLoadMore={onLoadMore} />
-  }, [onLoadMore, status])
+    return (
+      <View style={{ width: '100%', paddingBottom: listBottomPadding }}>
+        <Footer label={label} onLoadMore={onLoadMore} />
+      </View>
+    )
+  }, [onLoadMore, status, listBottomPadding])
 
   return (
     <FlatList

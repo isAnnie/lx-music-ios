@@ -7,11 +7,16 @@ import PlayInfo from './components/PlayInfo'
 import ControlBtn from './components/ControlBtn'
 import { createStyle } from '@/utils/tools'
 import { NAV_SHEAR_NATIVE_IDS } from '@/config/constant'
+import { useSafeAreaInsets } from '@/store/common/hook'
 
 
 export default memo(() => {
+  const insets = useSafeAreaInsets()
   return (
-    <View style={styles.container} nativeID={NAV_SHEAR_NATIVE_IDS.playDetail_player}>
+    <View
+      style={{ ...styles.container, paddingBottom: 15 + insets.bottom }}
+      nativeID={NAV_SHEAR_NATIVE_IDS.playDetail_player}
+    >
       <PlayInfo />
       <ControlBtn />
       <MoreBtn />

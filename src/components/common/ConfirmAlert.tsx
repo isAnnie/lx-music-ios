@@ -36,11 +36,13 @@ const styles = createStyle({
   },
   btn: {
     flex: 1,
-    paddingTop: 9,
-    paddingBottom: 9,
+    minHeight: 44,
+    paddingTop: 10,
+    paddingBottom: 10,
     paddingLeft: 10,
     paddingRight: 10,
     alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: 4,
   },
   btnDirection: {

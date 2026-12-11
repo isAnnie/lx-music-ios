@@ -10,7 +10,26 @@ export default {
   setStatusbarHeight(size: number) {
     if (state.statusbarHeight == size) return
     state.statusbarHeight = size
+    if (state.safeAreaInsets.top != size) {
+      state.safeAreaInsets = { ...state.safeAreaInsets, top: size }
+      global.state_event.safeAreaInsetsUpdated({ ...state.safeAreaInsets })
+    }
     global.state_event.statusbarHeightUpdated(size)
+  },
+  setSafeAreaInsets(insets: InitState['safeAreaInsets']) {
+    const prev = state.safeAreaInsets
+    if (
+      prev.top == insets.top &&
+      prev.bottom == insets.bottom &&
+      prev.left == insets.left &&
+      prev.right == insets.right
+    ) return
+    state.safeAreaInsets = { ...insets }
+    if (state.statusbarHeight != insets.top) {
+      state.statusbarHeight = insets.top
+      global.state_event.statusbarHeightUpdated(insets.top)
+    }
+    global.state_event.safeAreaInsetsUpdated({ ...state.safeAreaInsets })
   },
   setComponentId(name: COMPONENT_IDS, id: string) {
     state.componentIds[name] = id

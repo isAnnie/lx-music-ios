@@ -73,6 +73,10 @@ export const setStatusbarHeight = (size: number) => {
   commonActions.setStatusbarHeight(size)
 }
 
+export const setSafeAreaInsets = (insets: CommonStateType['safeAreaInsets']) => {
+  commonActions.setSafeAreaInsets(insets)
+}
+
 export const setComponentId = (name: keyof CommonStateType['componentIds'], id: string) => {
   commonActions.setComponentId(name, id)
 }

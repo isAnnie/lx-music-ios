@@ -68,12 +68,36 @@ export const getWindowSize = async(): Promise<{ width: number, height: number }>
   return UtilsModule.getWindowSize()
 }
 
-export const onWindowSizeChange = (handler: (size: { width: number, height: number }) => void): () => void => {
+export type NativeSafeAreaInsets = {
+  top: number
+  bottom: number
+  left: number
+  right: number
+}
+
+export const getSafeAreaInsets = async(): Promise<NativeSafeAreaInsets> => {
+  if (typeof UtilsModule.getSafeAreaInsets === 'function') {
+    return UtilsModule.getSafeAreaInsets()
+  }
+  const constants = UtilsModule as {
+    statusBarHeight?: number
+    safeAreaInsets?: NativeSafeAreaInsets
+  }
+  if (constants.safeAreaInsets) return constants.safeAreaInsets
+  return {
+    top: constants.statusBarHeight ?? 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+  }
+}
+
+export const onWindowSizeChange = (handler: (size: { width: number, height: number, safeAreaInsets?: NativeSafeAreaInsets }) => void): () => void => {
   UtilsModule.listenWindowSizeChanged()
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const eventEmitter = new NativeEventEmitter(UtilsModule)
   const eventListener = eventEmitter.addListener('screen-size-changed', event => {
-    handler(event as { width: number, height: number })
+    handler(event as { width: number, height: number, safeAreaInsets?: NativeSafeAreaInsets })
   })
 
   return () => {

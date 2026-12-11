@@ -9,7 +9,7 @@ import { createStyle, toast } from '@/utils/tools'
 import { useTheme } from '@/store/theme/hook'
 import Text from '@/components/common/Text'
 import { useI18n } from '@/lang'
-import { COMPONENT_IDS } from '@/config/constant'
+import { COMPONENT_IDS, MIN_TOUCH_SIZE } from '@/config/constant'
 import { setComponentId } from '@/core/common'
 import PageContent from '@/components/PageContent'
 import playerState from '@/store/player/state'
@@ -18,7 +18,7 @@ import { BorderWidths } from '@/theme'
 
 type ActiveId = 'hot' | 'new'
 
-const BAR_HEIGHT = scaleSizeH(34)
+const BAR_HEIGHT = Math.max(scaleSizeH(40), MIN_TOUCH_SIZE)
 
 const HeaderItem = ({ id, label, isActive, onPress }: {
   id: ActiveId

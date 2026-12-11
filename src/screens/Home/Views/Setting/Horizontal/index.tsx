@@ -5,6 +5,8 @@ import Main, { type MainType } from '../Main'
 import { createStyle } from '@/utils/tools'
 import { BorderWidths } from '@/theme'
 import { useTheme } from '@/store/theme/hook'
+import { useSafeAreaInsets } from '@/store/common/hook'
+import { getListBottomInset } from '@/utils/layoutInsets'
 
 const styles = createStyle({
   container: {
@@ -28,14 +30,16 @@ const styles = createStyle({
 
 export default () => {
   const theme = useTheme()
+  const insets = useSafeAreaInsets()
   const mainRef = useRef<MainType>(null)
+  const bottomPadding = getListBottomInset({ hasPlayerBar: false, includeSafeBottom: false, extra: 15, insets })
 
   return (
     <View style={{ ...styles.container, borderTopColor: theme['c-border-background'] }}>
       <View style={{ ...styles.nav, borderRightColor: theme['c-border-background'] }}>
         <NavList onChangeId={(id) => mainRef.current?.setActiveId(id)} />
       </View>
-      <ScrollView keyboardShouldPersistTaps={'always'}>
+      <ScrollView keyboardShouldPersistTaps={'always'} contentContainerStyle={{ paddingBottom: bottomPadding }}>
         <View style={styles.main}>
           <Main ref={mainRef} />
         </View>
