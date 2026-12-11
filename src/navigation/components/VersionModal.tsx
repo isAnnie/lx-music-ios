@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect, memo } from 'react'
-import { View, ScrollView } from 'react-native'
+import { View, ScrollView, Platform } from 'react-native'
 
 import { compareVer, sizeFormate } from '@/utils'
 
@@ -12,7 +12,9 @@ import Text from '@/components/common/Text'
 import { useI18n } from '@/lang'
 import { useVersionDownloadProgressUpdated, useVersionInfo, useVersionInfoIgnoreVersionUpdated } from '@/store/version/hook'
 import ModalContent from './ModalContent'
-import { checkUpdate, downloadUpdate, hideModal, setIgnoreVersion } from '@/core/version'
+import { checkUpdate, downloadUpdate, hideModal, openIosUpdatePage, setIgnoreVersion } from '@/core/version'
+
+const isIOS = Platform.OS === 'ios'
 
 const VersionItem = ({ version, desc }: VersionInfo) => {
   return (
@@ -140,10 +142,10 @@ const VersionModal = ({ componentId }: { componentId: string }) => {
         //   break
         default:
           setTitle(t('version_title_new'))
-          setTip('')
+          setTip(isIOS ? t('version_tip_ios_manual') : '')
           ignoreBtnConfig.show = true
           ignoreBtnConfig.disabled = false
-          setConfirmBtn({ text: t('version_btn_new'), show: true, disabled: false })
+          setConfirmBtn({ text: isIOS ? t('version_btn_ios_download') : t('version_btn_new'), show: true, disabled: false })
           // setTip(t('version_btn_new'))
           setCloseBtnText(t('version_btn_close'))
           break
@@ -166,7 +168,13 @@ const VersionModal = ({ componentId }: { componentId: string }) => {
   const handleConfirm = () => {
     if (versionInfo.isLatest || versionInfo.isUnknown) {
       void checkUpdate()
-    } else if (versionInfo.status == 'downloaded') {
+      return
+    }
+    if (isIOS) {
+      openIosUpdatePage()
+      return
+    }
+    if (versionInfo.status == 'downloaded') {
       void updateApp()
     } else if (versionInfo.status == 'idle' || versionInfo.status == 'error') {
       downloadUpdate()

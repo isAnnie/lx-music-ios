@@ -1,8 +1,11 @@
+import { Platform } from 'react-native'
 import { httpGet } from '@/utils/request'
 import { author, name } from '../../package.json'
 import { downloadFile, stopDownload, temporaryDirectoryPath } from '@/utils/fs'
 import { getSupportedAbis, installApk } from '@/utils/nativeModules/utils'
 import { APP_PROVIDER_NAME } from '@/config/constant'
+
+const isIOS = Platform.OS === 'ios'
 
 const abis = [
   'arm64-v8a',
@@ -84,7 +87,13 @@ let downloadJobId = null
 const noop = (total, download) => {}
 let apkSavePath
 
+/** iOS 无法应用内安装 APK，引导至本仓库 Releases（AltStore 源） */
+export const getIosUpdatePageUrl = () => 'https://github.com/isAnnie/lx-music-ios/releases'
+
 export const downloadNewVersion = async(version, onDownload = noop) => {
+  if (isIOS) {
+    throw new Error('iOS does not support in-app APK update')
+  }
   const abi = await getTargetAbi()
   const url = `https://github.com/${author.name}/${name}/releases/download/v${version}/${name}-v${version}-${abi}.apk`
   let savePath = temporaryDirectoryPath + '/lx-music-mobile.apk'
@@ -118,6 +127,9 @@ export const downloadNewVersion = async(version, onDownload = noop) => {
 }
 
 export const updateApp = async() => {
+  if (isIOS) {
+    throw new Error('iOS does not support in-app APK install')
+  }
   if (!apkSavePath) throw new Error('apk Save Path is null')
   await installApk(apkSavePath, APP_PROVIDER_NAME)
 }

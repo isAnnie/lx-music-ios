@@ -360,9 +360,12 @@ RCT_EXPORT_METHOD(openDocument:(NSDictionary *)options
   NSDictionary *attrs = [[NSFileManager defaultManager] attributesOfItemAtPath:path error:nil];
   unsigned long long size = attrs ? [attrs fileSize] : 0;
   if (self.pickerResolve) {
+    NSString *resolvedPath = path ?: @"";
+    // `data` 与 Android openDocument 对齐，供 ChoosePath 等业务统一读取
     self.pickerResolve(@{
-      @"path": path ?: @"",
-      @"uri": path ?: @"",
+      @"path": resolvedPath,
+      @"uri": resolvedPath,
+      @"data": resolvedPath,
       @"name": name,
       @"size": @(size),
       @"type": @"file",

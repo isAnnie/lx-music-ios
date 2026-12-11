@@ -140,7 +140,13 @@ const createLocalMusicInfos = async(filePaths: string[], errorPath: string[]): P
     await Promise.all(tasks.map(async path => readMetadata(path).then(info => ([path, info] as const)))).then((res) => {
       for (const [path, info] of res) {
         if (!info) {
-          errorPath.push(path)
+          // iOS 无原生元数据模块：按文件名回退构建，避免整批扫描失败
+          const name = path.split(/[/\\]/).pop() || path
+          if (!name.includes('.')) {
+            errorPath.push(path)
+            continue
+          }
+          list.push(buildLocalMusicInfoByFilePath({ path, name } as FileType))
           continue
         }
         list.push(buildLocalMusicInfo(path, info))

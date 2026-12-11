@@ -1,5 +1,6 @@
+import { Linking, Platform } from 'react-native'
 import { compareVer } from '@/utils'
-import { downloadNewVersion, getVersionInfo } from '@/utils/version'
+import { downloadNewVersion, getIosUpdatePageUrl, getVersionInfo } from '@/utils/version'
 import versionActions from '@/store/version/action'
 import versionState, { type InitState } from '@/store/version/state'
 import { getIgnoreVersion, getIgnoreVersionFailTipTime, saveIgnoreVersion, saveIgnoreVersionFailTipTime } from '@/utils/data'
@@ -68,7 +69,18 @@ export const checkUpdate = async() => {
   // console.log(process.versions.app, versionInfo.version)
 }
 
+export const openIosUpdatePage = () => {
+  void Linking.openURL(getIosUpdatePageUrl()).catch(() => {
+    toast(global.i18n.t('version_tip_ios_open_failed'), 'long')
+  })
+}
+
 export const downloadUpdate = () => {
+  // iOS 无法应用内安装 APK，改为打开 Releases 页面
+  if (Platform.OS === 'ios') {
+    openIosUpdatePage()
+    return
+  }
   versionActions.setVersionInfo({ status: 'downloading' })
   versionActions.setProgress({ total: 0, current: 0 })
 

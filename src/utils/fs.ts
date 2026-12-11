@@ -47,7 +47,24 @@ export const selectManagedFolder = async(isPersist: boolean = false) => {
 
 export const selectFile = async(options: OpenDocumentOptions) => {
   if (isIOS) {
-    return NativeModules.UtilsModule.openDocument(options ?? {})
+    const file = await NativeModules.UtilsModule.openDocument(options ?? {}) as {
+      path?: string
+      uri?: string
+      name?: string
+      size?: number
+      type?: string
+      data?: string
+    } | null
+    if (!file) return null
+    // 与 Android openDocument 对齐：业务侧统一使用 file.data 作为可读路径
+    const path = file.data || file.path || file.uri || ''
+    return {
+      ...file,
+      path,
+      uri: file.uri || path,
+      name: file.name || path.split('/').pop() || '',
+      data: path,
+    }
   }
   return androidFS!.AndroidScoped.openDocument(options)
 }
