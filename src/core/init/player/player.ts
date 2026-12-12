@@ -23,6 +23,8 @@ export default async(setting: LX.AppSetting) => {
       setStatusText(global.i18n.t('player__end'))
       return
     }
+    // Ignore placeholder skips caused by intentional track switching (see setStop).
+    if (global.lx.gettingUrlId) return
     // resetPlayerMusicInfo()
     // global.app_event.stop()
     global.app_event.setProgress(0)

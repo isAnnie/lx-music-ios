@@ -115,6 +115,9 @@ const registerPlaybackService = async() => {
     global.lx.playerTrackId = await getCurrentTrackId()
     if (info.track == null) return
     if (global.lx.isPlayedStop) return handleExitApp('Timeout Exit')
+    // Intentional song switch calls setStop→skipToNext onto the //default placeholder
+    // before the new URL is ready; ignore that so we don't auto playNext in a loop.
+    if (global.lx.gettingUrlId) return
 
     // console.log('global.lx.playerTrackId====>', global.lx.playerTrackId)
     if (isEmpty()) {

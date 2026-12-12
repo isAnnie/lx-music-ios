@@ -25,7 +25,7 @@ const filePath = path.resolve(process.cwd(), 'apps.json')
 const existing = fs.existsSync(filePath) ? JSON.parse(fs.readFileSync(filePath, 'utf8')) : null
 const nowDate = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
 const downloadURL = `https://github.com/${repo}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(ipaName)}`
-const iconURL = `https://raw.githubusercontent.com/${repo}/main/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png`
+const iconURL = `https://raw.githubusercontent.com/${repo}/main/doc/images/icon.png`
 
 let sha256 = getArg('sha256', '')
 if (!sha256 && ipaPath && fs.existsSync(ipaPath)) {

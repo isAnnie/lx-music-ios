@@ -55,6 +55,8 @@ const buildTracks = (musicInfo: LX.Player.PlayMusic, url?: LX.Player.Track['url'
       album,
       artwork,
       userAgent: defaultUserAgent,
+      // iOS Track only applies request headers from `headers` (userAgent is Android-only).
+      headers: { 'User-Agent': defaultUserAgent },
       musicId: mInfo.id,
       lyric,
       // original: { ...musicInfo },
@@ -111,11 +113,18 @@ export const isTempTrack = (trackId: string) => /\/\/default$/.test(trackId)
 
 
 export const getCurrentTrackId = async() => {
-  const currentTrackIndex = await TrackPlayer.getCurrentTrack()
-  return list[currentTrackIndex]?.id
+  const track = await getCurrentTrack()
+  return track?.id
 }
 export const getCurrentTrack = async() => {
   const currentTrackIndex = await TrackPlayer.getCurrentTrack()
+  if (currentTrackIndex == null) return undefined
+  // Prefer native queue: iOS remove shifts currentIndex before the JS shadow list is spliced,
+  // so list[index] can briefly point at a leftover //default placeholder and false-trigger ended.
+  try {
+    const nativeTrack = await TrackPlayer.getTrack(currentTrackIndex) as LX.Player.Track | null
+    if (nativeTrack?.id) return nativeTrack
+  } catch {}
   return list[currentTrackIndex]
 }
 
@@ -179,8 +188,16 @@ const handlePlayMusic = async(musicInfo: LX.Player.PlayMusic, url: string, time:
     }
   }
 
-  if (queue.length > 2) {
-    void TrackPlayer.remove(Array(queue.length - 2).fill(null).map((_, i) => i)).then(() => list.splice(0, list.length - 2))
+  // Drop finished tracks before the current one. Remove high→low like Android:
+  // iOS decrements currentIndex when earlier items are deleted; ascending removes
+  // can skip the intended slots and leave placeholder tracks in the native queue.
+  const activeIndex = await TrackPlayer.getCurrentTrack()
+  if (activeIndex != null && activeIndex > 0) {
+    const removeIndexes = Array.from({ length: activeIndex }, (_, i) => i).reverse()
+    void TrackPlayer.remove(removeIndexes).then(() => {
+      // Keep shadow list aligned with the two tracks we just skipped to.
+      list.splice(0, list.length, ...tracks)
+    })
   }
 }
 let playPromise = Promise.resolve()

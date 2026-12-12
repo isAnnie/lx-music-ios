@@ -29,7 +29,8 @@ export default () => {
   const getCurrentTime = () => {
     let id = playerState.musicInfo.id
     void getPosition().then(position => {
-      if (!position || id != playerState.musicInfo.id) return
+      // Keep updating when position is 0 right after seek/start; only skip invalid NaN.
+      if (!Number.isFinite(position) || id != playerState.musicInfo.id) return
       setNowPlayTime(position)
       if (!playerState.isPlay) return
 
@@ -39,7 +40,10 @@ export default () => {
     })
   }
   const getMaxTime = async() => {
-    setMaxplayTime(await getDuration())
+    const duration = await getDuration()
+    // iOS streaming often reports 0 until the asset duration key is loaded; ignore invalid values.
+    if (!Number.isFinite(duration) || duration <= 0) return false
+    setMaxplayTime(duration)
 
     if (playerState.playMusicInfo.musicInfo && 'source' in playerState.playMusicInfo.musicInfo && !playerState.playMusicInfo.musicInfo.interval) {
       // console.log(formatPlayTime2(playProgress.maxPlayTime))
@@ -54,6 +58,7 @@ export default () => {
         }])
       }
     }
+    return true
   }
 
   const clearUpdateTimeout = () => {
@@ -66,8 +71,11 @@ export default () => {
     clearUpdateTimeout()
     updateTimeout = BackgroundTimer.setInterval(() => {
       getCurrentTime()
+      // Keep retrying duration until AVPlayer reports a real value (common on iOS streams).
+      if (playerState.progress.maxPlayTime <= 0) void getMaxTime()
     }, 1000 / settingState.setting['player.playbackRate'])
     getCurrentTime()
+    void getMaxTime()
   }
 
   const setProgress = (time: number, maxTime?: number) => {

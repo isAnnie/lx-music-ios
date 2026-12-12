@@ -253,6 +253,11 @@ const handlePlay = async() => {
 
   if (!musicInfo) return
 
+  // Mark switch before stop: iOS setStop() may skip onto the //default placeholder and
+  // fire PlaybackTrackChanged; without this guard that would call playNext and bounce tracks.
+  // Use a sentinel (not createGettingUrlId) so setMusicUrl still treats this as a new fetch.
+  global.lx.gettingUrlId = '__switching__'
+
   await setStop()
   global.app_event.pause()
 
