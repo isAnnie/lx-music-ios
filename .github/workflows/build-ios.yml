@@ -50,6 +50,10 @@ jobs:
       - name: Install npm dependencies
         run: npm install --legacy-peer-deps
 
+      # postinstall already patches track-player; keep an explicit step so CI logs show it.
+      - name: Patch react-native-track-player for iOS
+        run: node scripts/patch-track-player-ios.mjs
+
       - name: Pre-bundle React Native JS for iOS
         run: |
           npx react-native bundle \
