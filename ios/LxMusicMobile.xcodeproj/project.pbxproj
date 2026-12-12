@@ -472,8 +472,8 @@
 					"$(inherited)",
 				);
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				MARKETING_VERSION = 1.9.4;
-				CURRENT_PROJECT_VERSION = 81;
+				MARKETING_VERSION = 1.9.5;
+				CURRENT_PROJECT_VERSION = 82;
 				PRODUCT_BUNDLE_IDENTIFIER = "cn.toside.music.mobile";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LxMusicMobile.app/LxMusicMobile";
@@ -499,8 +499,8 @@
 					"$(inherited)",
 				);
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				MARKETING_VERSION = 1.9.4;
-				CURRENT_PROJECT_VERSION = 81;
+				MARKETING_VERSION = 1.9.5;
+				CURRENT_PROJECT_VERSION = 82;
 				PRODUCT_BUNDLE_IDENTIFIER = "cn.toside.music.mobile";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LxMusicMobile.app/LxMusicMobile";
@@ -527,8 +527,8 @@
 					"-lc++",
 				);
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				MARKETING_VERSION = 1.9.4;
-				CURRENT_PROJECT_VERSION = 81;
+				MARKETING_VERSION = 1.9.5;
+				CURRENT_PROJECT_VERSION = 82;
 				PRODUCT_BUNDLE_IDENTIFIER = "cn.toside.music.mobile";
 				PRODUCT_NAME = LxMusicMobile;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -556,8 +556,8 @@
 					"-lc++",
 				);
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				MARKETING_VERSION = 1.9.4;
-				CURRENT_PROJECT_VERSION = 81;
+				MARKETING_VERSION = 1.9.5;
+				CURRENT_PROJECT_VERSION = 82;
 				PRODUCT_BUNDLE_IDENTIFIER = "cn.toside.music.mobile";
 				PRODUCT_NAME = LxMusicMobile;
 				SWIFT_VERSION = 5.0;
