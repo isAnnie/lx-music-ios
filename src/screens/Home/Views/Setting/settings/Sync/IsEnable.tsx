@@ -1,5 +1,5 @@
 import { memo, useCallback, useState, useEffect, useRef, useMemo } from 'react'
-import { View } from 'react-native'
+import { Alert, Button, View } from 'react-native'
 
 import CheckBoxItem from '../../components/CheckBoxItem'
 import ConfirmAlert, { type ConfirmAlertType } from '@/components/common/ConfirmAlert'
@@ -10,7 +10,7 @@ import { getWIFIIPV4Address } from '@/utils/nativeModules/utils'
 import { createStyle, toast } from '@/utils/tools'
 import { useI18n } from '@/lang'
 import { updateSetting } from '@/core/common'
-import { addSyncHostHistory, getSyncHost, setSyncHost } from '@/utils/data'
+import { clearSyncPairings, addSyncHostHistory, getSyncHost, setSyncHost } from '@/utils/data'
 import { setSyncMessage } from '@/core/sync'
 import { useSettingValue } from '@/store/setting/hook'
 import { useTheme } from '@/store/theme/hook'
@@ -145,9 +145,12 @@ export default memo(({ host, setHost }: {
     confirmAlertRef.current?.setVisible(false)
   }, [])
   const handleSetCode = useCallback(() => {
-    // const code = authCode.trim()
-    // if (code.length != 6) return
-    void connectServer(host, authCode)
+    const code = authCode.trim()
+    if (!code) {
+      toast(t('setting_sync_code_input_tip'))
+      return
+    }
+    void connectServer(host, code).catch(() => {}) // Status is rendered above the address.
     setAuthCode('')
     confirmAlertRef.current?.setVisible(false)
   }, [host, authCode])
@@ -162,6 +165,22 @@ export default memo(({ host, setHost }: {
       <View style={styles.inputContent} >
         <HostInput setHost={handleUpdateHost} host={host} disabled={isEnableSync} />
       </View>
+      <Button disabled={isEnableSync} title="清除本机配对（请先关闭同步）" onPress={() => {
+        Alert.alert('清除本机配对？', '将清除本机所有同步服务器的配对记录，保留歌单和历史地址。', [
+          { text: '取消', style: 'cancel' },
+          {
+            text: '清除',
+            style: 'destructive',
+            onPress: () => {
+              void clearSyncPairings().then(() => {
+                setAuthCode('')
+                setSyncMessage('')
+                toast('已清除本机配对')
+              }).catch(() => toast('清除配对失败'))
+            },
+          },
+        ])
+      }} />
       <ConfirmAlert
         onCancel={handleCancelSetCode}
         onConfirm={handleSetCode}
@@ -171,6 +190,8 @@ export default memo(({ host, setHost }: {
           <Text style={styles.authCodeLabel}>{t('setting_sync_code_label')}</Text>
           <Input
             placeholder={t('setting_sync_code_input_tip')}
+            secureTextEntry
+            autoCorrect={false}
             value={authCode}
             onChangeText={setAuthCode}
             style={{ ...styles.authCodeInput, backgroundColor: theme['c-primary-background'] }}

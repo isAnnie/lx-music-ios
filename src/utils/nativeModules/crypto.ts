@@ -20,6 +20,7 @@ export enum RSA_PADDING {
 
 export enum AES_MODE {
   CBC_128_PKCS7Padding = 'AES/CBC/PKCS7Padding', ECB_128_NoPadding = 'AES',
+  ECB_128_PKCS7Padding = 'AES/ECB/PKCS7Padding',
 }
 
 export const generateRsaKey = async() => {

@@ -1,10 +1,20 @@
-import { request, generateRsaKey } from './utils'
+import { request as fetchResponse, generateRsaKey } from './utils'
 import { getSyncAuthKey, setSyncAuthKey } from '../data'
 import log from '../log'
 import { aesDecrypt, aesEncrypt, rsaDecrypt } from '../utils'
 import { getDeviceName } from '@/utils/nativeModules/utils'
 import { toMD5 } from '@/utils/tools'
 import { SYNC_CODE } from '../constants'
+
+const request = async(url: string, options?: RequestInit) => {
+  const stage = url.slice(url.lastIndexOf('/') + 1)
+  const response = await fetchResponse(url, options).catch(() => {
+    throw new Error('同步网络请求失败 (' + stage + ')')
+  })
+  log.info('[sync] ' + stage + ' HTTP ' + response.code)
+  if (stage != 'ah' && response.code != 200) throw new Error('同步服务 HTTP ' + response.code)
+  return response
+}
 
 const hello = async(urlInfo: LX.Sync.UrlInfo) => request(`${urlInfo.httpProtocol}//${urlInfo.hostPath}/hello`)
   .then(({ text }) => {
@@ -21,21 +31,11 @@ const hello = async(urlInfo: LX.Sync.UrlInfo) => request(`${urlInfo.httpProtocol
     }
     return false
   })
-  .catch((err: any) => {
-    log.error('[auth] hello', err.message)
-    console.log(err)
-    return false
-  })
 
 const getServerId = async(urlInfo: LX.Sync.UrlInfo) => request(`${urlInfo.httpProtocol}//${urlInfo.hostPath}/id`)
   .then(({ text }) => {
     if (!text.startsWith(SYNC_CODE.idPrefix)) return ''
     return text.replace(SYNC_CODE.idPrefix, '')
-  })
-  .catch((err: any) => {
-    log.error('[auth] getServerId', err.message)
-    console.log(err)
-    throw err
   })
 
 const codeAuth = async(urlInfo: LX.Sync.UrlInfo, serverId: string, authCode: string) => {
@@ -43,49 +43,54 @@ const codeAuth = async(urlInfo: LX.Sync.UrlInfo, serverId: string, authCode: str
   // const iv = Buffer.from(key.split('').reverse().join('')).toString('base64')
   key = Buffer.from(key).toString('base64')
   let { publicKey, privateKey } = await generateRsaKey()
-  publicKey = publicKey.replace(/\n/g, '')
+  publicKey = publicKey.replace(/\s/g, '')
     .replace('-----BEGIN PUBLIC KEY-----', '')
     .replace('-----END PUBLIC KEY-----', '')
   const msg = aesEncrypt(`${SYNC_CODE.authMsg}\n${publicKey}\n${await getDeviceName()}\nlx_music_mobile`, key)
-  // console.log(msg, key)
+  if (!msg) throw new Error('同步请求加密失败')
   return request(`${urlInfo.httpProtocol}//${urlInfo.hostPath}/ah`, { headers: { m: msg } }).then(async({ text, code }) => {
-    // console.log(text)
     switch (text) {
       case SYNC_CODE.msgBlockedIp:
         throw new Error(SYNC_CODE.msgBlockedIp)
       case SYNC_CODE.authFailed:
         throw new Error(SYNC_CODE.authFailed)
       default:
-        if (code != 200) throw new Error(SYNC_CODE.authFailed)
+        if (code != 200) throw new Error('同步认证 HTTP ' + code)
     }
     let msg
     try {
       msg = rsaDecrypt(Buffer.from(text, 'base64'), privateKey).toString()
-    } catch (err: any) {
-      log.error('[auth] codeAuth decryptMsg error', err.message)
-      throw new Error(SYNC_CODE.authFailed)
+    } catch {
+      throw new Error('同步配对响应解密失败')
     }
-    // console.log(msg)
-    if (!msg) return Promise.reject(new Error(SYNC_CODE.authFailed))
-    const info = JSON.parse(msg) as LX.Sync.KeyInfo
-    void setSyncAuthKey(serverId, info)
+    if (!msg) throw new Error('同步配对响应解密失败')
+    let info: LX.Sync.KeyInfo
+    try {
+      info = JSON.parse(msg)
+      if (typeof info?.clientId != 'string' || !info.clientId || typeof info.key != 'string' || !info.key) throw new Error()
+    } catch {
+      throw new Error('同步配对响应格式异常')
+    }
+    await setSyncAuthKey(serverId, info)
     return info
   })
 }
 
 const keyAuth = async(urlInfo: LX.Sync.UrlInfo, keyInfo: LX.Sync.KeyInfo) => {
   const msg = aesEncrypt(SYNC_CODE.authMsg + await getDeviceName(), keyInfo.key)
+  if (!msg) throw new Error('同步请求加密失败')
   return request(`${urlInfo.httpProtocol}//${urlInfo.hostPath}/ah`, { headers: { i: keyInfo.clientId, m: msg } }).then(async({ text, code }) => {
-    if (code != 200) throw new Error(SYNC_CODE.authFailed)
-
-    let msg
+    if (text == SYNC_CODE.msgBlockedIp) throw new Error(SYNC_CODE.msgBlockedIp)
+    if (text == SYNC_CODE.authFailed) throw new Error(SYNC_CODE.authFailed)
+    if (code != 200) throw new Error('同步认证 HTTP ' + code)
+    let reply
     try {
-      msg = aesDecrypt(text, keyInfo.key)
-    } catch (err: any) {
-      log.error('[auth] keyAuth decryptMsg error', err.message)
-      throw new Error(SYNC_CODE.authFailed)
+      reply = aesDecrypt(text, keyInfo.key)
+    } catch {
+      throw new Error('同步重连响应解密失败')
     }
-    if (msg != SYNC_CODE.helloMsg) return Promise.reject(new Error(SYNC_CODE.authFailed))
+    if (!reply) throw new Error('同步重连响应解密失败')
+    if (reply != SYNC_CODE.helloMsg) throw new Error('同步重连响应格式异常')
   })
 }
 
@@ -98,10 +103,8 @@ const auth = async(urlInfo: LX.Sync.UrlInfo, serverId: string, authCode?: string
 }
 
 export default async(urlInfo: LX.Sync.UrlInfo, authCode?: string) => {
-  console.log('connect: ', urlInfo.href, authCode)
-  console.log(`${urlInfo.httpProtocol}//${urlInfo.hostPath}/hello`)
   if (!await hello(urlInfo)) throw new Error(SYNC_CODE.connectServiceFailed)
   const serverId = await getServerId(urlInfo)
   if (!serverId) throw new Error(SYNC_CODE.getServiceIdFailed)
-  return auth(urlInfo, serverId, authCode)
+  return auth(urlInfo, serverId, authCode?.trim())
 }

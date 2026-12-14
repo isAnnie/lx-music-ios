@@ -1,18 +1,21 @@
 // import { createCipheriv, createDecipheriv, publicEncrypt, privateDecrypt, constants } from 'crypto'
 import { aesEncryptSync, aesDecryptSync, rsaEncryptSync, rsaDecryptSync, AES_MODE, RSA_PADDING } from '@/utils/nativeModules/crypto'
-import { btoa } from 'react-native-quick-base64'
+import { Platform } from 'react-native'
+
+// Android's AES alias includes padding. CommonCrypto needs an explicit mode.
+const syncMode = Platform.OS == 'ios' ? AES_MODE.ECB_128_PKCS7Padding : AES_MODE.ECB_128_NoPadding
 
 
 export const aesEncrypt = (text: string, b64Key: string) => {
   // const cipher = createCipheriv('aes-128-ecb', Buffer.from(key, 'base64'), '')
   // return Buffer.concat([cipher.update(Buffer.from(text)), cipher.final()]).toString('base64')
-  return aesEncryptSync(btoa(text), b64Key, '', AES_MODE.ECB_128_NoPadding)
+  return aesEncryptSync(Buffer.from(text, 'utf8').toString('base64'), b64Key, '', syncMode)
 }
 
 export const aesDecrypt = (text: string, b64Key: string) => {
   // const decipher = createDecipheriv('aes-128-ecb', Buffer.from(key, 'base64'), '')
   // return Buffer.concat([decipher.update(Buffer.from(text, 'base64')), decipher.final()]).toString()
-  return aesDecryptSync(text, b64Key, '', AES_MODE.ECB_128_NoPadding)
+  return aesDecryptSync(text, b64Key, '', syncMode)
 }
 
 export const rsaEncrypt = (buffer: Buffer, key: string): string => {

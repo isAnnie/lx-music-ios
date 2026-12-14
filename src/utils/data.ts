@@ -450,6 +450,8 @@ export const getSelectedManagedFolder = async() => {
   return selectedManagedFolder
 }
 
+export const clearSyncPairings = async() => removeData(syncAuthKeyPrefix)
+
 export const getSyncAuthKey = async(serverId: string) => {
   const keys = await getData<Record<string, LX.Sync.KeyInfo>>(syncAuthKeyPrefix)
   if (!keys) return null
