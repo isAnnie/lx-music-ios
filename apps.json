@@ -16,12 +16,21 @@
       "iconURL": "https://raw.githubusercontent.com/isAnnie/lx-music-ios/main/doc/images/icon.png",
       "tintColor": "#4caf50",
       "category": "entertainment",
-      "version": "1.9.7",
-      "versionDate": "2026-12-15T13:18:57Z",
-      "versionDescription": "LX Music iOS 1.9.7 自动构建版（支持 lx-music-sync-server 同步与自定义音源）",
-      "downloadURL": "https://github.com/isAnnie/lx-music-ios/releases/download/v1.9.7/LxMusic-iOS-1.9.7.ipa",
-      "size": 10537906,
+      "version": "1.9.8",
+      "versionDate": "2026-12-15T14:47:04Z",
+      "versionDescription": "LX Music iOS 1.9.8 自动构建版（支持 lx-music-sync-server 同步与自定义音源）",
+      "downloadURL": "https://github.com/isAnnie/lx-music-ios/releases/download/v1.9.8/LxMusic-iOS-1.9.8.ipa",
+      "size": 10539074,
       "versions": [
+        {
+          "version": "1.9.8",
+          "date": "2026-12-15T14:47:04Z",
+          "localizedDescription": "LX Music iOS 1.9.8 自动构建版（支持 lx-music-sync-server 同步与自定义音源）",
+          "downloadURL": "https://github.com/isAnnie/lx-music-ios/releases/download/v1.9.8/LxMusic-iOS-1.9.8.ipa",
+          "size": 10539074,
+          "minOSVersion": "13.4",
+          "sha256": "11f37e7f6ed95896b366484fcf3aa6514d0a5af2f7e079556a2107e15734cbec"
+        },
         {
           "version": "1.9.7",
           "date": "2026-12-15T13:18:57Z",
