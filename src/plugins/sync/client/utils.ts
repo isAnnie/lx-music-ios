@@ -3,7 +3,26 @@ import { gzipString, unGzipString } from '@/utils/fs'
 import { Platform } from 'react-native'
 import BackgroundTimer from 'react-native-background-timer'
 
-export const request = async(url: string, { timeout = 10000, ...options }: RequestInit & { timeout?: number } = {}) => {
+export class SyncRequestError extends Error {}
+
+const scheduleTimeout = (callback: () => void, delay: number) => {
+  const timer = setTimeout(callback, delay)
+  return () => clearTimeout(timer)
+}
+
+const scheduleBackgroundTimeout = (callback: () => void, delay: number) => {
+  const timer = BackgroundTimer.setTimeout(callback, delay)
+  return () => BackgroundTimer.clearTimeout(timer)
+}
+
+const sleep = (ms: number) => new Promise<void>(resolve => {
+  const cancel = Platform.OS == 'ios'
+    ? scheduleTimeout(() => resolve(), ms)
+    : scheduleBackgroundTimeout(() => resolve(), ms)
+  void cancel
+})
+
+const fetchOnce = async(url: string, { timeout = 10000, ...options }: RequestInit & { timeout?: number } = {}) => {
   const start = Date.now()
   let phase = '初始化失败'
   let expired = false
@@ -30,16 +49,20 @@ export const request = async(url: string, { timeout = 10000, ...options }: Reque
   }
 }
 
-export class SyncRequestError extends Error {}
-
-const scheduleTimeout = (callback: () => void, delay: number) => {
-  const timer = setTimeout(callback, delay)
-  return () => clearTimeout(timer)
-}
-
-const scheduleBackgroundTimeout = (callback: () => void, delay: number) => {
-  const timer = BackgroundTimer.setTimeout(callback, delay)
-  return () => BackgroundTimer.clearTimeout(timer)
+export const request = async(url: string, options: RequestInit & { timeout?: number } = {}) => {
+  // iOS may fail the first LAN request while the Local Network permission sheet is up.
+  const maxAttempts = 3
+  let lastError: unknown
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await fetchOnce(url, options)
+    } catch (err) {
+      lastError = err
+      if (attempt >= maxAttempts || !(err instanceof SyncRequestError)) break
+      await sleep(800 * attempt)
+    }
+  }
+  throw lastError
 }
 
 // export const aesEncrypt = (text: string, key: string, iv: string) => {

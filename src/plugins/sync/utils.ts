@@ -5,11 +5,13 @@ import { Platform } from 'react-native'
 // Android's AES alias includes padding. CommonCrypto needs an explicit mode.
 const syncMode = Platform.OS == 'ios' ? AES_MODE.ECB_128_PKCS7Padding : AES_MODE.ECB_128_NoPadding
 
+// Prefer UTF-8 base64 so device names with non-Latin1 chars match Android/server.
+const textToBase64 = (text: string) => Buffer.from(text, 'utf8').toString('base64')
 
 export const aesEncrypt = (text: string, b64Key: string) => {
   // const cipher = createCipheriv('aes-128-ecb', Buffer.from(key, 'base64'), '')
   // return Buffer.concat([cipher.update(Buffer.from(text)), cipher.final()]).toString('base64')
-  return aesEncryptSync(Buffer.from(text, 'utf8').toString('base64'), b64Key, '', syncMode)
+  return aesEncryptSync(textToBase64(text), b64Key, '', syncMode)
 }
 
 export const aesDecrypt = (text: string, b64Key: string) => {

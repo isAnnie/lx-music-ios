@@ -228,8 +228,18 @@ static SecKeyAlgorithm rsaAlgorithmForPadding(NSString *padding) {
 
 static NSData *runAESCipher(CCOperation op, NSData *data, NSData *key, NSData *iv, NSString *mode) {
   if (!data || !key) return nil;
+  // JS enum ECB_128_NoPadding maps to "AES". On Android, Cipher.getInstance("AES")
+  // defaults to AES/ECB/PKCS5Padding, which matches Node createCipheriv('aes-128-ecb').
+  // Treat bare "AES" the same here; only honor NoPadding when the mode string says so.
   BOOL isECB = [mode isEqualToString:@"AES"] || [mode containsString:@"ECB"];
-  BOOL hasPKCS7 = [mode containsString:@"PKCS7"] || [mode containsString:@"PKCS5"] || (!isECB);
+  BOOL hasPKCS7;
+  if ([mode isEqualToString:@"AES"]) {
+    hasPKCS7 = YES;
+  } else if ([mode containsString:@"NoPadding"]) {
+    hasPKCS7 = NO;
+  } else {
+    hasPKCS7 = [mode containsString:@"PKCS7"] || [mode containsString:@"PKCS5"] || !isECB;
+  }
   CCOptions options = 0;
   if (isECB) options |= kCCOptionECBMode;
   if (hasPKCS7) options |= kCCOptionPKCS7Padding;

@@ -33,6 +33,10 @@
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>用于连接局域网内的 LX Music 数据同步服务</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_lxmusic-sync._tcp</string>
+	</array>
 	<key>UIAppFonts</key>
 	<array>
 		<string>icomoon.ttf</string>

@@ -31,16 +31,20 @@ const connectServer = async(host: string, authCode?: string) => {
   const id = connectId
   return handleConnect(host, authCode).catch(async err => {
     if (id != connectId) return
+    let message = err?.message ? String(err.message) : 'Connect error'
+    if (/Network request failed/i.test(message)) {
+      message = '同步网络请求失败，请确认已允许「本地网络」权限，且与电脑在同一 Wi-Fi'
+    }
     sendSyncStatus({
       status: false,
-      message: err.message,
+      message,
     })
     switch (err.message) {
       case SYNC_CODE.connectServiceFailed:
       case SYNC_CODE.missingAuthCode:
         break
       default:
-        log.r_warn(err.message)
+        log.r_warn(message)
         break
     }
 

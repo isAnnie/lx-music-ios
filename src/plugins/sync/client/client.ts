@@ -268,9 +268,12 @@ export const connect = (urlInfo: LX.Sync.UrlInfo, keyInfo: LX.Sync.KeyInfo) => {
     }
   })
   client.addEventListener('error', ({ message }) => {
+    const raw = message ? String(message) : 'Connect error'
     sendSyncStatus({
       status: false,
-      message,
+      message: /Network request failed/i.test(raw)
+        ? '同步网络请求失败，请确认已允许「本地网络」权限，且与电脑在同一 Wi-Fi'
+        : raw,
     })
   })
 }

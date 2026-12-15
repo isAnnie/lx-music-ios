@@ -129,6 +129,12 @@ export default memo(({ host, setHost }: {
       case SYNC_CODE.authFailed:
         status = t('setting_sync_code_fail')
         break
+      case SYNC_CODE.connectServiceFailed:
+        status = '连接同步服务失败，请检查地址/端口、同一 Wi-Fi，以及「本地网络」权限'
+        break
+      case SYNC_CODE.connecting:
+        status = '连接中…'
+        break
       default:
         status = syncStatus.message
           ? syncStatus.message
