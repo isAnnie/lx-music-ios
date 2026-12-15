@@ -1,4 +1,4 @@
-import { request as fetchResponse, generateRsaKey } from './utils'
+import { request as fetchResponse, SyncRequestError, generateRsaKey } from './utils'
 import { getSyncAuthKey, setSyncAuthKey } from '../data'
 import log from '../log'
 import { aesDecrypt, aesEncrypt, rsaDecrypt } from '../utils'
@@ -8,7 +8,8 @@ import { SYNC_CODE } from '../constants'
 
 const request = async(url: string, options?: RequestInit) => {
   const stage = url.slice(url.lastIndexOf('/') + 1)
-  const response = await fetchResponse(url, options).catch(() => {
+  const response = await fetchResponse(url, options).catch((error: unknown) => {
+    if (error instanceof SyncRequestError) throw new Error(stage + ' · ' + error.message)
     throw new Error('同步网络请求失败 (' + stage + ')')
   })
   log.info('[sync] ' + stage + ' HTTP ' + response.code)

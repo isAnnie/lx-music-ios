@@ -1,32 +1,46 @@
 // import { generateKeyPair } from 'crypto'
 import { gzipString, unGzipString } from '@/utils/fs'
+import { Platform } from 'react-native'
 import BackgroundTimer from 'react-native-background-timer'
 
 export const request = async(url: string, { timeout = 10000, ...options }: RequestInit & { timeout?: number } = {}) => {
-  const controller = new AbortController()
-  let id: number | null = BackgroundTimer.setTimeout(() => {
-    id = null
-    controller.abort()
-  }, timeout)
-  return fetch(url, {
-    ...options,
-    signal: controller.signal,
-  // eslint-disable-next-line @typescript-eslint/promise-function-async
-  }).then(async(response) => {
-    const text = await response.text()
-    return {
-      text,
-      code: response.status,
+  const start = Date.now()
+  let phase = '初始化失败'
+  let expired = false
+  try {
+    const controller = new AbortController()
+    const abort = () => {
+      expired = true
+      controller.abort()
     }
-  }).catch(err => {
-    // console.log(err, err.code, err.message)
-    throw err
-  }).finally(() => {
-    if (id == null) return
-    BackgroundTimer.clearTimeout(id)
-  })
+    const cancel = Platform.OS == 'ios'
+      ? scheduleTimeout(abort, timeout)
+      : scheduleBackgroundTimeout(abort, timeout)
+    try {
+      phase = '连接失败'
+      const response = await fetch(url, { ...options, signal: controller.signal })
+      phase = '读取响应失败'
+      const text = await response.text()
+      return { text, code: response.status }
+    } finally {
+      cancel()
+    }
+  } catch {
+    throw new SyncRequestError((expired ? '请求超时' : phase) + '，耗时 ' + String(Date.now() - start) + ' ms')
+  }
 }
 
+export class SyncRequestError extends Error {}
+
+const scheduleTimeout = (callback: () => void, delay: number) => {
+  const timer = setTimeout(callback, delay)
+  return () => clearTimeout(timer)
+}
+
+const scheduleBackgroundTimeout = (callback: () => void, delay: number) => {
+  const timer = BackgroundTimer.setTimeout(callback, delay)
+  return () => BackgroundTimer.clearTimeout(timer)
+}
 
 // export const aesEncrypt = (text: string, key: string, iv: string) => {
 //   const cipher = createCipheriv('aes-128-cbc', Buffer.from(key, 'base64'), Buffer.from(iv, 'base64'))
